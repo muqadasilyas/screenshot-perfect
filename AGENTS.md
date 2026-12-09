@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project architecture
+
+- Keep each user-facing workspace screen as a TanStack file route, wrap signed-in-style screens in the shared root shell, and keep mock records/state operations in `src/data` so the frontend can later replace them without coupling screens to storage.
