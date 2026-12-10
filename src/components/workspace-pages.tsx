@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   CircleHelp,
   ClipboardCheck,
+  ChartNoAxesCombined,
   Clock3,
   FilePlus2,
   Filter,

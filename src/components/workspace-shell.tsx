@@ -23,7 +23,10 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const navigation = [
+type WorkspacePath = "/" | "/projects" | "/tasks" | "/team" | "/test-cases" | "/test-runs" | "/defects" | "/reports" | "/activity" | "/notifications" | "/settings";
+type NavigationItem = { label: string; to: WorkspacePath; icon: typeof LayoutDashboard };
+
+const navigation: { label: string; items: NavigationItem[] }[] = [
   {
     label: "WORKSPACE",
     items: [
@@ -50,9 +53,7 @@ const navigation = [
       { label: "Settings", to: "/settings", icon: Settings2 },
     ],
   },
-] as const;
-
-type WorkspacePath = (typeof navigation)[number]["items"][number]["to"];
+];
 
 function NavGroups({ pathname, onNavigate }: { pathname: string; onNavigate: () => void }) {
   const { notifications } = useWorkspace();
@@ -70,7 +71,7 @@ function NavGroups({ pathname, onNavigate }: { pathname: string; onNavigate: () 
               return (
                 <Link
                   key={item.to}
-                  to={item.to as WorkspacePath}
+                  to={item.to}
                   onClick={onNavigate}
                   className={cn(
                     "flex min-h-10 items-center gap-3 rounded-md px-3 text-sm transition-colors",

@@ -64,6 +64,7 @@ export interface TestRun {
   result: Exclude<TestStatus, "Not Run">;
   linkedDefect?: string;
   notes: string;
+  actual?: string;
 }
 
 export interface Defect {

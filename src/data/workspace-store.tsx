@@ -29,6 +29,7 @@ interface WorkspaceContextValue extends WorkspaceData {
   addTask: (input: NewTask) => void;
   updateTaskStatus: (id: string, status: TaskStatus) => void;
   addMember: (input: NewMember) => void;
+  updateTeamMember: (id: string, changes: Partial<Pick<TeamMember, "name" | "email" | "role" | "status">>) => void;
   addTestCase: (input: NewTestCase) => void;
   executeTestCase: (caseId: string, result: Exclude<TestStatus, "Not Run">, actual: string, notes: string, tester: string) => void;
   addDefect: (input: NewDefect) => void;
@@ -126,6 +127,10 @@ export function WorkspaceDataProvider({ children }: { children: ReactNode }) {
       team: [...current.team, { ...input, id: makeId("u", current.team.length), status: "Invited", projects: 0, tasks: 0 }],
       activity: [makeActivity("Alex Morgan", "invited a teammate", input.name, "team"), ...current.activity],
     })),
+    updateTeamMember: (id, changes) => setData((current) => ({
+      ...current,
+      team: current.team.map((member) => member.id === id ? { ...member, ...changes } : member),
+    })),
     addTestCase: (input) => setData((current) => ({
       ...current,
       testCases: [{ ...input, id: makeId("TC", current.testCases.length + 110), lastStatus: "Not Run" }, ...current.testCases],
@@ -136,7 +141,7 @@ export function WorkspaceDataProvider({ children }: { children: ReactNode }) {
       if (!testCase) return current;
       const run: TestRun = {
         id: makeId("RUN", current.testRuns.length + 278), project: testCase.project, caseId,
-        caseTitle: testCase.title, tester, date: today(), result, notes,
+        caseTitle: testCase.title, tester, date: today(), result, notes, actual,
         ...(result === "Failed" ? { linkedDefect: "—" } : {}),
       };
       return {
