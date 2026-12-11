@@ -32,3 +32,4 @@ use the editor.
 ## Project architecture
 
 - Keep each user-facing workspace screen as a TanStack file route, wrap signed-in-style screens in the shared root shell, and keep mock records/state operations in `src/data` so the frontend can later replace them without coupling screens to storage.
+- Keep route files as thin wrappers around reusable workspace screens, with unique leaf-level page metadata, so navigation and page identity stay aligned.
