@@ -74,6 +74,19 @@ import { Textarea } from "@/components/ui/textarea";
 import { WorkspaceShell } from "@/components/workspace-shell";
 
 const taskStatuses: TaskStatus[] = ["Backlog", "To Do", "In Progress", "In Review", "Done"];
+const taskStatusTone: Record<TaskStatus, string> = {
+  Backlog: "bg-muted-foreground/50",
+  "To Do": "bg-primary",
+  "In Progress": "bg-warning",
+  "In Review": "bg-info",
+  Done: "bg-success",
+};
+const taskPriorityEdge: Record<Priority, string> = {
+  Low: "border-l-border",
+  Medium: "border-l-info/50",
+  High: "border-l-warning",
+  Critical: "border-l-destructive",
+};
 const testStatuses: TestStatus[] = ["Not Run", "Passed", "Failed", "Blocked"];
 const priorities: Priority[] = ["Low", "Medium", "High", "Critical"];
 const roles: UserRole[] = ["Project Manager", "Developer", "QA Engineer"];
@@ -91,11 +104,11 @@ function PageHeading({
   action?: ReactNode;
 }) {
   return (
-    <div className="mb-7 flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-primary">{eyebrow}</p>
-        <h1 className="text-2xl font-semibold tracking-normal text-foreground md:text-3xl">{title}</h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{description}</p>
+    <div className="mb-8 flex flex-col gap-5 border-b border-border/80 pb-7 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0 border-l-2 border-primary/70 pl-4">
+        <p className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase text-primary"><span className="size-1.5 rounded-full bg-primary" />{eyebrow}</p>
+        <h1 className="text-3xl font-semibold leading-tight text-foreground">{title}</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p>
       </div>
       {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
     </div>
@@ -485,23 +498,25 @@ export function TasksPage() {
   };
   return <WorkspaceShell>
     <PageHeading eyebrow="Delivery" title="Task board" description="Move work through delivery, from the first idea to a completed release." action={<TaskCreateDialog />} />
-    <div className="mb-5 flex flex-wrap items-end gap-3"><SearchField value={search} onChange={setSearch} placeholder="Search tasks" /><SelectField label="Project" value={projectFilter} onChange={setProjectFilter} options={["All projects", ...projects.map((project) => project.name)].map((value) => ({ value, label: value }))} className="w-56" /><span className="ml-auto flex items-center gap-2 pb-2 text-xs text-muted-foreground"><Filter className="size-3.5" />{filtered.length} tasks</span></div>
-    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">{taskStatuses.map((status) => {
+    <div className="mb-6 flex flex-wrap items-end gap-3"><SearchField value={search} onChange={setSearch} placeholder="Search tasks" /><SelectField label="Project" value={projectFilter} onChange={setProjectFilter} options={["All projects", ...projects.map((project) => project.name)].map((value) => ({ value, label: value }))} className="w-56" /><span className="ml-auto flex items-center gap-2 pb-2 text-xs text-muted-foreground"><Filter className="size-3.5" />{filtered.length} tasks</span></div>
+    <div className="-mx-4 overflow-x-auto px-4 pb-4 md:-mx-8 md:px-8">
+      <div className="grid min-w-[1260px] grid-cols-5 gap-4">{taskStatuses.map((status) => {
       const columnTasks = filtered.filter((task) => task.status === status);
-      return <div key={status} className="min-w-0 border bg-muted/40 p-2.5" onDragOver={(event) => event.preventDefault()} onDrop={(event) => handleDrop(event, status)}>
-        <div className="mb-3 flex items-center justify-between px-1 py-1"><h2 className="text-xs font-semibold">{status}</h2><Badge variant="secondary" className="rounded-sm px-1.5">{columnTasks.length}</Badge></div>
-        <div className="min-h-40 space-y-2">{columnTasks.map((task) => <TaskCard key={task.id} task={task} onStatus={updateTaskStatus} />)}</div>
+      return <section key={status} className="min-w-0 rounded-md border border-border/70 bg-secondary/65 p-3" onDragOver={(event) => event.preventDefault()} onDrop={(event) => handleDrop(event, status)}>
+        <div className="mb-3 flex items-center justify-between border-b border-border/70 px-1 pb-3 pt-1"><h2 className="flex items-center gap-2 text-xs font-semibold"><span className={`size-2 rounded-full ${taskStatusTone[status]}`} />{status}</h2><Badge variant="secondary" className="min-w-6 justify-center rounded-full px-1.5 tabular-nums">{columnTasks.length}</Badge></div>
+        <div className="min-h-40 space-y-2.5">{columnTasks.map((task) => <TaskCard key={task.id} task={task} onStatus={updateTaskStatus} />)}</div>
       </div>;
     })}</div>
+    </div>
   </WorkspaceShell>;
 }
 
 function TaskCard({ task, onStatus }: { task: Task; onStatus: (id: string, status: TaskStatus) => void }) {
-  return <article draggable onDragStart={(event) => event.dataTransfer.setData("text/plain", task.id)} className="cursor-grab border bg-card p-3.5 shadow-sm active:cursor-grabbing">
-    <div className="flex items-start justify-between gap-2"><span className="text-[10px] font-medium text-muted-foreground">{task.id}</span><PriorityPill value={task.priority} /></div>
-    <h3 className="mt-2 text-xs font-semibold leading-5">{task.title}</h3>
-    <p className="mt-1 line-clamp-2 text-[10px] leading-4 text-muted-foreground">{task.description}</p>
-    <div className="mt-3 border-t pt-2.5"><div className="flex items-center justify-between gap-2"><AvatarLabel name={task.assignee} /><span className="shrink-0 text-[10px] text-muted-foreground">{task.dueDate.slice(5)}</span></div><Select value={task.status} onValueChange={(value) => onStatus(task.id, value as TaskStatus)}><SelectTrigger className="mt-3 h-8 text-[10px]"><SelectValue /></SelectTrigger><SelectContent>{taskStatuses.map((status) => <SelectItem key={status} value={status}>{status}</SelectItem>)}</SelectContent></Select></div>
+  return <article draggable onDragStart={(event) => event.dataTransfer.setData("text/plain", task.id)} className={`cursor-grab rounded-md border border-l-2 bg-card p-4 transition-shadow hover:shadow-md active:cursor-grabbing ${taskPriorityEdge[task.priority]}`}>
+    <div className="flex items-start justify-between gap-2"><span className="text-[11px] font-medium text-muted-foreground">{task.id}</span><PriorityPill value={task.priority} /></div>
+    <h3 className="mt-2 text-sm font-semibold leading-5">{task.title}</h3>
+    <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">{task.description}</p>
+    <div className="mt-3 border-t pt-3"><div className="flex items-center justify-between gap-2"><AvatarLabel name={task.assignee} /><span className="shrink-0 text-[11px] text-muted-foreground">{task.dueDate.slice(5)}</span></div><Select value={task.status} onValueChange={(value) => onStatus(task.id, value as TaskStatus)}><SelectTrigger className="mt-3 h-9 text-xs"><SelectValue /></SelectTrigger><SelectContent>{taskStatuses.map((status) => <SelectItem key={status} value={status}>{status}</SelectItem>)}</SelectContent></Select></div>
   </article>;
 }
 

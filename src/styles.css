@@ -80,7 +80,7 @@
 
 :root {
   --radius: 0.5rem;
-  --background: oklch(0.978 0.006 247);
+  --background: oklch(0.974 0.008 247);
   --foreground: oklch(0.22 0.025 258);
   --card: oklch(1 0.002 247);
   --card-foreground: oklch(0.22 0.025 258);
@@ -102,9 +102,10 @@
   --warning-foreground: oklch(0.29 0.06 68);
   --info: oklch(0.66 0.13 224);
   --info-foreground: oklch(0.98 0.015 224);
-  --border: oklch(0.91 0.012 250);
-  --input: oklch(0.91 0.012 250);
+  --border: oklch(0.9 0.014 250);
+  --input: oklch(0.9 0.014 250);
   --ring: oklch(0.62 0.14 250);
+  --shadow-surface: 0 1px 2px oklch(0.22 0.025 258 / 0.04), 0 8px 20px -16px oklch(0.22 0.025 258 / 0.2);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -147,6 +148,7 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.551 0.027 264.364);
+  --shadow-surface: 0 1px 2px oklch(0 0 0 / 0.22), 0 8px 20px -16px oklch(0 0 0 / 0.72);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
@@ -172,6 +174,11 @@
     color: var(--color-foreground);
     font-family: ui-sans-serif, system-ui, sans-serif;
   }
+}
+
+main [class~="bg-card"][class~="border"] {
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-surface);
 }
 
 .page-enter {

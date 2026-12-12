@@ -64,7 +64,7 @@ function NavGroups({ pathname, onNavigate }: { pathname: string; onNavigate: () 
       {navigation.map((group) => (
         <div key={group.label}>
           <p className="mb-2 px-3 text-[10px] font-semibold tracking-[0.12em] text-sidebar-foreground/50">{group.label}</p>
-          <div className="space-y-1">
+      <div className="space-y-1">
             {group.items.map((item) => {
               const active = pathname === item.to;
               const Icon = item.icon;
@@ -74,10 +74,10 @@ function NavGroups({ pathname, onNavigate }: { pathname: string; onNavigate: () 
                   to={item.to}
                   onClick={onNavigate}
                   className={cn(
-                    "flex min-h-10 items-center gap-3 rounded-md px-3 text-sm transition-colors",
+                    "flex min-h-10 items-center gap-3 rounded-md border-l-2 px-2.5 text-sm transition-colors",
                     active
-                      ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
-                      : "text-sidebar-foreground/75 hover:bg-sidebar-accent/70 hover:text-sidebar-foreground",
+                      ? "border-sidebar-primary bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+                      : "border-transparent text-sidebar-foreground/75 hover:bg-sidebar-accent/70 hover:text-sidebar-foreground",
                   )}
                 >
                   <Icon className="size-4 shrink-0" aria-hidden="true" />
@@ -137,7 +137,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-sidebar px-4 py-6 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-sidebar-border/70 bg-sidebar px-4 py-6 lg:flex">
         <SidebarContent pathname={location.pathname} onNavigate={() => setMobileOpen(false)} />
       </aside>
       {mobileOpen && (
@@ -151,7 +151,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
         </div>
       )}
       <div className="min-h-screen lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b bg-card/95 px-4 backdrop-blur md:px-8">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b bg-card/95 px-4 backdrop-blur lg:h-16 md:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <Button className="lg:hidden" variant="ghost" size="icon" aria-label="Open navigation" onClick={() => setMobileOpen((value) => !value)}>
               <Menu />
@@ -180,7 +180,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             </div>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-[1500px] px-4 py-7 md:px-8 md:py-9">{children}</main>
+        <main className="mx-auto w-full max-w-[1600px] px-4 py-8 md:px-8 md:py-10">{children}</main>
       </div>
     </div>
   );
